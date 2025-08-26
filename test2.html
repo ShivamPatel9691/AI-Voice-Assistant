@@ -1,0 +1,153 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>AI Voice Assistant</title>
+  <link rel="stylesheet" href="style.css"> <!-- Link to the external CSS file -->
+  <link rel="stylesheet" href="/test.js">
+</head>
+<body>
+  <div class="assistant-container">
+    <div class="logo">🤖 Voice AI</div>
+    <div class="tabs">
+      <div class="tab active" onclick="showTab('search')">Search</div>
+      <div class="tab" onclick="startListening()">Voice</div>
+    </div>
+
+    <input type="text" id="commandInput" placeholder="Type your command..." />
+    <button onclick="handleCommand()">Execute</button>
+
+    <div id="responseText"></div>
+  </div>
+
+  <script>
+    function showTab(tabName) {
+      document.querySelectorAll('.tab').forEach(tab => tab.classList.remove('active'));
+      if (tabName === 'search') {
+        document.querySelectorAll('.tab')[0].classList.add('active');
+      }
+    }
+
+    function handleCommand() {
+      // Add your JavaScript logic here (same as before)
+      const commandInput = document.getElementById('commandInput').value.toLowerCase();
+      const responseText = document.getElementById('responseText');
+      responseText.textContent = `You said: ${commandInput}`;
+      document.getElementById('commandInput').value = '';  // Clear input field after handling
+    }
+
+    function startListening() {
+      alert('Voice command listening is not implemented yet!');
+    }
+    // Function to handle user commands (either typed or from voice)
+function handleCommand(command = null) {
+  const commandInput = command || document.getElementById('commandInput').value.toLowerCase();
+  const responseText = document.getElementById('responseText');
+  
+  // Predefined commands (for simplicity, you can add more commands here)
+  if (commandInput.includes("open youtube")) {
+    responseText.textContent = "Opening YouTube...";
+    speak("Opening YouTube...");
+    window.open("https://www.youtube.com", "_blank");
+  } else if (commandInput.includes("open google")) {
+    responseText.textContent = "Opening Google...";
+    speak("Opening Google...");
+    window.open("https://www.google.com", "_blank");
+  } else if (commandInput.includes("open facebook")) {
+    responseText.textContent = "Opening Facebook...";
+    speak("Opening Facebook...");
+    window.open("https://www.facebook.com", "_blank");
+  } else if (commandInput.includes("open twitter")) {
+    responseText.textContent = "Opening Twitter...";
+    speak("Opening Twitter...");
+    window.open("https://www.twitter.com", "_blank");
+  }  else if (commandInput.includes("play music")) {
+        respond("Playing music...", "https://open.spotify.com");
+
+      } else if (commandInput.includes("what time is it")) {
+        const now = new Date();
+        const time = now.toLocaleTimeString();
+        responseText.textContent = `The time is ${time}`;
+        speak(`The time is ${time}`);
+
+      } else if (commandInput.includes("what is today")) {
+        const now = new Date();
+        const date = now.toDateString();
+        responseText.textContent = `Today is ${date}`;
+        speak(`Today is ${date}`);
+
+      } 
+      else {
+    // Fallback: Search the command on Google
+    responseText.textContent = `Searching Google for "${commandInput}"...`;
+    speak("Searching on Google...");
+    window.open(`https://www.google.com/search?q=${encodeURIComponent(commandInput)}`, "_blank");
+  }
+
+  // Clear the input field after handling the command
+  document.getElementById('commandInput').value = '';
+}
+
+// Function to start voice recognition and listen for commands
+function startListening() {
+  const responseText = document.getElementById('responseText');
+  responseText.textContent = "Listening...";
+
+  const recognition = new (window.SpeechRecognition || window.webkitSpeechRecognition)();
+  recognition.lang = "en-US";
+  recognition.interimResults = false;
+
+  recognition.onstart = () => {
+    document.getElementById('responseText').textContent = "Listening...";
+  };
+
+  recognition.onspeechend = () => {
+    recognition.stop();
+    document.getElementById('responseText').textContent = "Processing...";
+  };
+
+  recognition.onresult = (event) => {
+    const command = event.results[0][0].transcript.toLowerCase();
+    document.getElementById('commandInput').value = command;
+    handleCommand(command);  // Pass the voice command to handleCommand function
+  };
+
+  recognition.onerror = () => {
+    document.getElementById('responseText').textContent = "Sorry, I couldn't hear you. Please try again.";
+  };
+
+  recognition.start();
+}
+
+// Function for text-to-speech functionality
+function speak(text, callback) {
+  const speech = new SpeechSynthesisUtterance(text);
+  speech.lang = "en-US";
+
+  speech.onend = () => {
+    if (callback) callback();  // Execute the callback (e.g., start listening after speech)
+  };
+
+  window.speechSynthesis.speak(speech);
+}
+
+// Function to switch between Search and Voice tabs
+function showTab(tabName) {
+  // Remove 'active' class from all tabs
+  document.querySelectorAll('.tab').forEach(tab => tab.classList.remove('active'));
+  
+  // Add 'active' class to the selected tab
+  if (tabName === 'search') {
+    document.querySelectorAll('.tab')[0].classList.add('active');
+    document.getElementById('commandInput').style.display = 'block';  // Show input field for search
+  } else if (tabName === 'voice') {
+    document.querySelectorAll('.tab')[1].classList.add('active');
+    document.getElementById('commandInput').style.display = 'none';  // Hide input field for voice
+    startListening();  // Start voice recognition when voice tab is clicked
+  }
+}
+
+  </script>
+</body>
+</html>

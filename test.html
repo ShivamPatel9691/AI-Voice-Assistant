@@ -1,0 +1,149 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <link rel="stylesheet" href="/style.css">
+  <link rel="stylesheet" href="/script.js">
+  <title>Voice Assistant</title>
+</head>
+<body>
+  <input type="text" id="commandInput" placeholder="Say or type a command" />
+  <button onclick="startListening()">🎤 Speak</button>
+  <button onclick="handleCommand()">Execute</button>
+  <p id="responseText"></p>
+
+  <script>
+    function speak(text, callback) {
+      const speech = new SpeechSynthesisUtterance(text);
+      speech.lang = "en-US";
+      speech.onend = () => {
+        if (callback) callback();
+      };
+      window.speechSynthesis.speak(speech);
+    }
+
+    function handleCommand(command = null) {
+      const inputField = document.getElementById("commandInput");
+      const commandInput = (command || inputField.value).toLowerCase();
+      const responseText = document.getElementById("responseText");
+
+      // Responses
+      if (commandInput.includes("open youtube")) {
+        respond("Opening YouTube...", "https://www.youtube.com");
+      }
+     else if (commandInput.includes("scroll down")) {
+      responseText.textContent = "Scrolling down...";
+      speak("Scrolling down...");
+      window.scrollBy(0, window.innerHeight);
+
+    } else if (commandInput.includes("scroll up")) {
+      responseText.textContent = "Scrolling up...";
+      speak("Scrolling up...");
+      window.scrollBy(0, -window.innerHeight);
+
+    } else if (commandInput.includes("go back")) {
+      responseText.textContent = "Going back...";
+      speak("Going back...");
+      window.history.back();
+
+    } else if (commandInput.includes("go forward")) {
+      responseText.textContent = "Going forward...";
+      speak("Going forward...");
+      window.history.forward();
+
+    } else if (commandInput.includes("reload page")) {
+      responseText.textContent = "Reloading page...";
+      speak("Reloading page...");
+      location.reload();
+
+    } else if (commandInput.includes("close tab")) {
+      responseText.textContent = "Closing tab...";
+      speak("Closing tab...");
+      window.open('', '_self').close();
+    }
+       else if (commandInput.includes("open google")) {
+        respond("Opening Google...", "https://www.google.com");
+
+      } else if (commandInput.includes("open facebook")) {
+        respond("Opening Facebook...", "https://www.facebook.com");
+
+      } else if (commandInput.includes("open twitter")) {
+        respond("Opening Twitter...", "https://www.twitter.com");
+
+      } else if (commandInput.includes("open gmail")) {
+        respond("Opening Gmail...", "https://mail.google.com");
+
+      } else if (commandInput.startsWith("search youtube for")) {
+        const query = commandInput.replace("search youtube for", "").trim();
+        respond(`Searching YouTube for ${query}...`, `https://www.youtube.com/results?search_query=${encodeURIComponent(query)}`);
+
+      } else if (commandInput.startsWith("search google for")) {
+        const query = commandInput.replace("search google for", "").trim();
+        respond(`Searching Google for ${query}...`, `https://www.google.com/search?q=${encodeURIComponent(query)}`);
+
+      } else if (commandInput.includes("play music")) {
+        respond("Playing music...", "https://open.spotify.com");
+
+      } else if (commandInput.includes("what time is it")) {
+        const now = new Date();
+        const time = now.toLocaleTimeString();
+        responseText.textContent = `The time is ${time}`;
+        speak(`The time is ${time}`);
+
+      } else if (commandInput.includes("what is today")) {
+        const now = new Date();
+        const date = now.toDateString();
+        responseText.textContent = `Today is ${date}`;
+        speak(`Today is ${date}`);
+
+      } else {
+        respond(`Searching Google for ${commandInput}...`, `https://www.google.com/search?q=${encodeURIComponent(commandInput)}`);
+      }
+
+      inputField.value = "";
+
+      function respond(message, url) {
+        responseText.textContent = message;
+        speak(message);
+        if (url) window.open(url, "_blank");
+      }
+    }
+
+    function startListening() {
+      speak("How can I help you?", () => {
+        const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
+        if (!SpeechRecognition) {
+          alert("Speech recognition not supported in this browser.");
+          return;
+        }
+
+        const recognition = new SpeechRecognition();
+        recognition.lang = "en-US";
+        recognition.interimResults = false;
+
+        recognition.onstart = () => {
+          document.getElementById("responseText").textContent = "Listening...";
+        };
+
+        recognition.onspeechend = () => {
+          recognition.stop();
+          document.getElementById("responseText").textContent = "Processing...";
+        };
+
+        recognition.onresult = (event) => {
+          const command = event.results[0][0].transcript;
+          document.getElementById("commandInput").value = command;
+          handleCommand(command);
+        };
+
+        recognition.onerror = () => {
+          document.getElementById("responseText").textContent = "Sorry, I couldn't hear you. Please try again.";
+        };
+
+        recognition.start();
+      });
+    }
+  </script>
+</body>
+</html>
